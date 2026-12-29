@@ -1,0 +1,22 @@
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+
+:root {
+  --desk: #cfd9dc;
+  --paper: #fbfdfb;
+  --band: #d9eddd;
+  --hole: #aebcc0;
+  --ink: #1b2b3a;
+  --action: #17498a;
+  --alert: #a3201c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 1rem/1.5 'Schibsted Grotesk Variable', system-ui, sans-serif;
+}

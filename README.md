@@ -1,0 +1,40 @@
+# Ontario payroll tax calculator
+
+Works out the deductions on one salary payment in Ontario for 2027: CPP, second CPP (CPP2), EI,
+federal tax and Ontario tax.
+
+| Part | Folder | Job |
+| --- | --- | --- |
+| COBOL program | `cobol/` | All the tax math |
+| Java service (Spring Boot) | `backend/` | Checks the input, runs the COBOL program, returns JSON |
+| Angular page | `web/` | The form and the printed statement |
+
+The browser sends JSON to Java. Java writes one fixed-width text record to the COBOL program and
+reads one back. The two record layouts are in `cobol/copybooks/PAYIN.cpy` and `PAYOUT.cpy`.
+
+## Run it
+
+Needs GnuCOBOL, Java 21, Maven and Node.js 22. On Windows, use Ubuntu in WSL, where
+`sudo apt install gnucobol3 openjdk-21-jdk maven` covers everything except Node.js.
+
+    ./run.sh
+
+Then open http://localhost:8080.
+
+## Test it
+
+    cobol/build.sh
+    (cd backend && mvn test)
+    (cd web && npm ci && npx ng test --watch=false)
+
+## Rates
+
+From CRA guide [T4127, 124th edition](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html),
+effective January 1, 2027. They are all in `cobol/copybooks/RATES27.cpy`, except the Ontario health
+premium steps, which are in paragraph `6200-ONTARIO-HEALTH-PREMIUM`.
+
+## Not covered
+
+Other provinces, bonuses, commissions, RRSP or union dues taken from pay, Ontario credits for
+dependants, and employees who pay CPP for only part of the year. This is a learning project. For real
+payroll, use CRA's [Payroll Deductions Online Calculator](https://www.canada.ca/pdoc).

@@ -1,0 +1,5 @@
+cobol/bin/
+backend/target/
+node_modules/
+web/dist/
+web/.angular/
