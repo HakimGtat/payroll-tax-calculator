@@ -33,6 +33,15 @@ From CRA guide [T4127, 124th edition](https://www.canada.ca/en/revenue-agency/se
 effective January 1, 2027. They are all in `cobol/copybooks/RATES27.cpy`, except the Ontario health
 premium steps, which are in paragraph `6200-ONTARIO-HEALTH-PREMIUM`.
 
+## Checked against CRA
+
+Ten test pays match CRA's Payroll Deductions Online Calculator to the cent. They are in
+`CobolCalculatorTest.java`. They cover low and high pay and the CPP, CPP2 and EI maximums.
+
+If the federal claim amount is left empty and yearly income is above $186,157, this program lowers the
+basic personal amount, as T4127 describes. CRA's calculator suggests the full $16,879 at any income
+and uses whatever is entered, so enter the same amount in both when comparing.
+
 ## Not covered
 
 Other provinces, bonuses, commissions, RRSP or union dues taken from pay, Ontario credits for

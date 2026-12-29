@@ -67,6 +67,36 @@ class CobolCalculatorTest {
                 .isEqualByComparingTo("15214");
     }
 
+    /**
+     * Answers copied from CRA's Payroll Deductions Online Calculator (version 2026-12-03) for a pay
+     * dated 2027-01-15, Ontario, with claim amounts of 16,879 and 13,261.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            // gross, frequency, year to date: pensionable, CPP, CPP2, EI; answers: CPP, CPP2, EI, federal, Ontario, net
+            "420,   WEEKLY,       0,     0,    0,   0,       20.28,   0,      6.89,   5.41,    4.06,    383.36",
+            "500,   WEEKLY,       0,     0,    0,   0,       24.88,   0,      8.20,   15.78,   15.40,   435.74",
+            "2500,  BIWEEKLY,     0,     0,    0,   0,       136.01,  0,      41.00,  236.89,  129.39,  1956.71",
+            "4000,  SEMI_MONTHLY, 0,     0,    0,   0,       221.61,  0,      65.60,  514.97,  262.06,  2935.76",
+            "9000,  MONTHLY,      0,     0,    0,   0,       500.73,  0,      147.60, 1232.90, 626.15,  6492.62",
+            "8000,  BIWEEKLY,     0,     0,    0,   0,       452.26,  0,      131.20, 1554.11, 973.98,  4888.45",
+            "30000, MONTHLY,      0,     0,    0,   0,       1708.23, 0,      492.00, 7307.88, 4666.45, 15825.44",
+            "4000,  BIWEEKLY,     75000, 4200, 0,   1150,    9.00,    92.00,  11.12,  526.55,  266.24,  3095.09",
+            "4000,  BIWEEKLY,     80000, 4209, 132, 1161.12, 0,       160.00, 0,      512.93,  258.94,  3068.13",
+            "4000,  BIWEEKLY,     87400, 4209, 428, 1161.12, 0,       0,      0,      545.73,  276.51,  3177.76"})
+    void matchesCraOnlineCalculator(BigDecimal gross, PayFrequency frequency, BigDecimal ytdPensionable,
+            BigDecimal ytdCpp, BigDecimal ytdCpp2, BigDecimal ytdEi, BigDecimal cpp, BigDecimal cpp2,
+            BigDecimal ei, BigDecimal federalTax, BigDecimal ontarioTax, BigDecimal netPay) {
+        PayrollResult r = calculator.calculate(new PayrollRequest(gross, frequency, money("16879"),
+                money("13261"), ytdPensionable, ytdCpp, ytdCpp2, ytdEi));
+        assertThat(r.cpp()).isEqualByComparingTo(cpp);
+        assertThat(r.cpp2()).isEqualByComparingTo(cpp2);
+        assertThat(r.ei()).isEqualByComparingTo(ei);
+        assertThat(r.federalTax()).isEqualByComparingTo(federalTax);
+        assertThat(r.ontarioTax()).isEqualByComparingTo(ontarioTax);
+        assertThat(r.netPay()).isEqualByComparingTo(netPay);
+    }
+
     @ParameterizedTest
     @CsvSource({"1000,WEEKLY", "2500,BIWEEKLY", "4000,SEMI_MONTHLY", "9000,MONTHLY", "0.01,WEEKLY",
             "1000000,MONTHLY"})
