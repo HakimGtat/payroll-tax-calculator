@@ -1,0 +1,46 @@
+@let d = drawing();
+<svg [attr.viewBox]="'0 0 ' + d.full + ' ' + d.height" [attr.height]="d.height" aria-hidden="true"
+  [class.busy]="active()">
+  <defs>
+    <clipPath id="glass">
+      @for (pane of d.panes; track pane.day) {
+        <rect [attr.x]="pane.x" [attr.y]="pane.y" [attr.width]="pane.width" [attr.height]="d.paneHeight" />
+      }
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#glass)">
+    @for (y of d.rows; track y) {
+      <svg x="0" [attr.y]="y" [attr.width]="d.full" [attr.height]="d.paneHeight" viewBox="0 0 1200 300"
+        preserveAspectRatio="none">
+        <rect class="sky" width="1200" height="300" />
+        <path class="far" [attr.d]="far" />
+        <rect class="lake" y="196" width="1200" height="104" />
+        <path class="near" [attr.d]="near" />
+      </svg>
+    }
+    <circle class="sun" [attr.cx]="d.sun.x" [attr.cy]="d.sun.y" [attr.r]="d.sun.r" />
+  </g>
+
+  @for (pane of d.panes; track pane.day) {
+    <g [attr.transform]="'translate(' + pane.x + ' ' + pane.y + ')'">
+      <g class="blind" [style.transform]="lowered() ? 'scaleY(1)' : 'scaleY(0)'">
+        @for (blind of pane.blinds; track blind.key) {
+          <rect [class]="blind.key" [class.active]="active() === blind.key" [attr.y]="blind.y"
+            [attr.width]="pane.width" [attr.height]="blind.height"
+            (pointerenter)="active.set(blind.key)" (pointerleave)="active.set(null)" />
+        }
+        @for (slat of d.slats; track slat) {
+          @if (slat < pane.drop - 1) {
+            <line class="slat" [attr.x2]="pane.width" [attr.y1]="slat" [attr.y2]="slat" />
+          }
+        }
+        @if (pane.drop) {
+          <rect class="rail" [attr.y]="pane.drop - 3" [attr.width]="pane.width" height="5" />
+        }
+      </g>
+      <rect class="frame" [attr.stroke-width]="d.frame" [attr.width]="pane.width" [attr.height]="d.paneHeight" />
+      <text [attr.x]="0" [attr.y]="d.paneHeight + 23">{{ pane.label }}</text>
+    </g>
+  }
+</svg>

@@ -1,22 +1,22 @@
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource/courier-prime/400.css';
-@import '@fontsource/courier-prime/700.css';
+@import '@fontsource-variable/gabarito';
 
 :root {
-  --desk: #cfd9dc;
-  --paper: #fbfdfb;
-  --band: #d9eddd;
-  --hole: #aebcc0;
-  --ink: #1b2b3a;
-  --action: #17498a;
-  --alert: #a3201c;
+  --wall: #ffcf4a;
+  --ink: #231d3f;
+  /* Two families: pink for pension and insurance, blue for income tax. */
+  --cpp: #d8416f;
+  --cpp2: #9c2450;
+  --ei: #f491ae;
+  --federal: #26357f;
+  --ontario: #6d7fdb;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--desk);
+  background: #fff;
   color: var(--ink);
-  font: 1rem/1.5 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  font: 1.0625rem/1.5 'Gabarito Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
