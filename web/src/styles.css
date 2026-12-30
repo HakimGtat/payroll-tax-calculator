@@ -1,22 +1,23 @@
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource/courier-prime/400.css';
-@import '@fontsource/courier-prime/700.css';
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/hanken-grotesk';
 
 :root {
-  --desk: #cfd9dc;
-  --paper: #fbfdfb;
-  --band: #d9eddd;
-  --hole: #aebcc0;
-  --ink: #1b2b3a;
-  --action: #17498a;
-  --alert: #a3201c;
+  --ground: #f7e3de;
+  --ink: #17275a;
+  --cpp: #0a8068;
+  --cpp2: #a86f00;
+  --ei: #2f73d6;
+  --federal: #d8432b;
+  --ontario: #7a3fc0;
+  --display: 'Bodoni Moda Variable', 'Bodoni MT', Didot, serif;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--desk);
+  background: var(--ground);
   color: var(--ink);
-  font: 1rem/1.5 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  font: 1.0625rem/1.5 'Hanken Grotesk Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
