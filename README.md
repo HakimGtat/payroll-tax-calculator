@@ -2,6 +2,8 @@
 
 A web page that works out what comes off an Ontario salary payment in 2027, with the tax math in COBOL.
 
+[![Tests](https://github.com/HakimGtat/payroll-tax-calculator/actions/workflows/tests.yml/badge.svg)](https://github.com/HakimGtat/payroll-tax-calculator/actions/workflows/tests.yml)
+
 ![A pay of $2,500 drawn as ten office windows, with the blinds down for the hours that pay the deductions](docs/screenshot.png)
 
 | | |

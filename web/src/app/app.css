@@ -68,9 +68,7 @@ details p { margin: 0 0 1rem; }
   background: #fff;
   color: inherit;
   font: inherit;
-  appearance: textfield;
 }
-.fields input::-webkit-inner-spin-button { display: none; }
 .fields input.ng-invalid { border: 2px solid #b01c3e; }
 
 ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem 3.5rem; margin: 0; padding: 0.75rem 0 2.25rem; list-style: none; counter-reset: step; }
