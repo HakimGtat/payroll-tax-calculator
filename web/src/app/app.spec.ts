@@ -31,9 +31,9 @@ describe('App', () => {
     await fixture.whenStable();
   });
 
-  async function type(gross: string) {
-    const input = page.querySelector<HTMLInputElement>('#gross')!;
-    input.value = gross;
+  async function type(text: string, box = '#gross') {
+    const input = page.querySelector<HTMLInputElement>(box)!;
+    input.value = text;
     input.dispatchEvent(new Event('input'));
     await new Promise((done) => setTimeout(done, 300));
     await fixture.whenStable();
@@ -62,6 +62,24 @@ describe('App', () => {
     http.expectNone('/api/deductions');
     expect(page.querySelector('.problem')!.textContent).toContain('Enter a pay from');
     expect(page.querySelector('app-pay-windows')).toBeNull();
+  });
+
+  it('does not read a decimal comma as thousands', async () => {
+    http.expectOne('/api/deductions').flush(answer);
+    await type('2500,00');
+    http.expectNone('/api/deductions');
+    expect(page.querySelector('.problem')!.textContent).toContain('Enter a pay from');
+    // The service is fine, so there is nothing to try again.
+    expect(page.querySelector('.problem button')).toBeNull();
+  });
+
+  it('reads the optional amounts and names the one that is wrong', async () => {
+    http.expectOne('/api/deductions').flush(answer);
+    await type('1,000.00', '.fields input');
+    expect(http.expectOne('/api/deductions').request.body).toMatchObject({ federalClaim: 1000, ontarioClaim: null });
+    await type('abc', '.fields input');
+    http.expectNone('/api/deductions');
+    expect(page.querySelector('.problem')!.textContent).toContain('Federal total must be');
   });
 
   it('ignores a late answer to an earlier pay', async () => {

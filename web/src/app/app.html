@@ -1,6 +1,6 @@
 @let r = result();
 <main [class.waiting]="working()">
-  <form [formGroup]="form" (ngSubmit)="tidyGross()" novalidate>
+  <form [formGroup]="form" (ngSubmit)="tidy(form.controls.grossPay)" novalidate>
     <div class="wall">
       <div class="inner">
         <h1>Ontario pay calculator, 2027</h1>
@@ -8,7 +8,7 @@
         <div class="controls">
           <label class="gross">Gross pay
             <span class="box">$<input id="gross" type="text" inputmode="decimal" autocomplete="off"
-              formControlName="grossPay" (blur)="tidyGross()"
+              formControlName="grossPay" (blur)="tidy(form.controls.grossPay)"
               [attr.aria-invalid]="form.controls.grossPay.invalid" /></span>
           </label>
           <fieldset>
@@ -24,7 +24,7 @@
         @if (problem()) {
           <p class="problem" role="alert">
             {{ problem() }}
-            @if (form.valid) { <button type="button" (click)="tryAgain()">Try again</button> }
+            @if (canRetry()) { <button type="button" (click)="tryAgain()">Try again</button> }
           </p>
         }
 
@@ -38,7 +38,7 @@
             }
           </p>
           <app-pay-windows [deductions]="deductions()" [days]="days()" [(active)]="active" />
-          <p class="key">One window is an 8-hour workday. One slat is an hour.</p>
+          <p class="key">One window is an 8-hour workday. One slat is an hour.@if (days() % 1) { The last window is part of a day.}</p>
         }
       </div>
     </div>
@@ -63,18 +63,22 @@
         <summary>TD1 claim amounts</summary>
         <p>Leave these empty to use the basic personal amounts.</p>
         <div class="fields">
-          <label>Federal total <input type="number" inputmode="decimal" step="0.01" formControlName="federalClaim" /></label>
-          <label>Ontario total <input type="number" inputmode="decimal" step="0.01" formControlName="ontarioClaim" /></label>
+          @for (field of claims; track field.name) {
+            <label>{{ field.label }} <input type="text" inputmode="decimal" autocomplete="off"
+              [formControlName]="field.name" (blur)="tidy(form.controls[field.name])"
+              [attr.aria-invalid]="form.controls[field.name].invalid" /></label>
+          }
         </div>
       </details>
       <details>
         <summary>Paid earlier this year</summary>
         <p>CPP and EI stop at a yearly maximum. Leave these empty for the first pay of the year.</p>
         <div class="fields">
-          <label>Pensionable pay <input type="number" inputmode="decimal" step="0.01" formControlName="ytdPensionable" /></label>
-          <label>CPP <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp" /></label>
-          <label>Second CPP (CPP2) <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp2" /></label>
-          <label>EI <input type="number" inputmode="decimal" step="0.01" formControlName="ytdEi" /></label>
+          @for (field of earlier; track field.name) {
+            <label>{{ field.label }} <input type="text" inputmode="decimal" autocomplete="off"
+              [formControlName]="field.name" (blur)="tidy(form.controls[field.name])"
+              [attr.aria-invalid]="form.controls[field.name].invalid" /></label>
+          }
         </div>
       </details>
       @if (r) {
