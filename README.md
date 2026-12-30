@@ -1,9 +1,19 @@
 # Ontario payroll tax calculator
 
-Works out the deductions on one salary payment in Ontario for 2027: CPP, second CPP (CPP2), EI,
-federal tax and Ontario tax.
+A web page that works out what comes off an Ontario salary payment in 2027, with the tax math in COBOL.
 
 ![The form on the left and the printed pay statement on the right](docs/screenshot.png)
+
+| | |
+| --- | --- |
+| **Built with** | Angular, Java 21, Spring Boot, COBOL (GnuCOBOL) |
+| **Works out** | CPP, second CPP (CPP2), EI, federal tax and Ontario tax |
+| **Rates from** | The Canada Revenue Agency (CRA) payroll formulas guide, T4127 |
+| **Tested** | Matches CRA's online calculator to the cent on 10 test pays |
+
+This is a personal learning project, not a CRA service.
+
+## How it works
 
 | Part | Folder | Job |
 | --- | --- | --- |
