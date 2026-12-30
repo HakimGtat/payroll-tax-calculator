@@ -3,6 +3,8 @@
 Works out the deductions on one salary payment in Ontario for 2027: CPP, second CPP (CPP2), EI,
 federal tax and Ontario tax.
 
+![The form on the left and the printed pay statement on the right](docs/screenshot.png)
+
 | Part | Folder | Job |
 | --- | --- | --- |
 | COBOL program | `cobol/` | All the tax math |
