@@ -4,11 +4,13 @@
 :root {
   --ground: #f7e3de;
   --ink: #17275a;
-  --cpp: #0a8068;
-  --cpp2: #a86f00;
-  --ei: #2f73d6;
-  --federal: #d8432b;
-  --ontario: #7a3fc0;
+  /* Two families: teal for pension and insurance, red for income tax. */
+  --cpp: #0b6b5a;
+  --cpp2: #2f9480;
+  --ei: #5aad9b;
+  --federal: #cf3d25;
+  --ontario: #ea7a5f;
+  --line: #17275a40;
   --display: 'Bodoni Moda Variable', 'Bodoni MT', Didot, serif;
 }
 

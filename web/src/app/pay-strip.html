@@ -1,15 +1,12 @@
 @let d = drawing();
-<svg [attr.viewBox]="'0 0 ' + d.full + ' ' + d.total" [attr.height]="d.total" aria-hidden="true"
+<svg [attr.viewBox]="'0 0 ' + d.full + ' ' + d.height" [attr.height]="d.height" aria-hidden="true"
   [class.busy]="active()">
   <defs>
     <linearGradient id="fountain" gradientUnits="userSpaceOnUse" x1="0" y1="0" [attr.x2]="d.full" y2="0">
-      <stop offset="0" stop-color="#ff9d8a" />
-      <stop offset="0.35" stop-color="#ffd3a1" />
-      <stop offset="0.7" stop-color="#8fd6c4" />
-      <stop offset="1" stop-color="#ff9d8a" />
+      <stop offset="0" stop-color="#17275a" />
+      <stop offset="0.45" stop-color="#ffb9a6" />
     </linearGradient>
     <path id="weave" [attr.d]="d.weave" />
-    <path id="border" [attr.d]="d.border" />
     @for (piece of d.pieces; track piece.key) {
       <clipPath [id]="'cut-' + piece.key"><path [attr.d]="piece.outline" /></clipPath>
     }
@@ -23,15 +20,12 @@
       <g [attr.clip-path]="'url(#cut-' + piece.key + ')'">
         <g class="ink" [attr.transform]="'translate(' + -piece.start + ' 0)'">
           <use href="#weave" />
-          <use href="#border" class="fine" />
         </g>
         @if (piece.key === 'net') {
           <g [attr.transform]="'translate(' + d.rosette.x + ' ' + d.rosette.y + ')'">
-            <circle class="paper" [attr.r]="d.rosette.radius * 1.04" />
+            <circle class="paper" [attr.r]="d.rosette.radius * 1.06" />
             <path class="flower" [attr.d]="d.flower" />
-            <path class="flower" [attr.d]="d.heart" />
-            <circle class="paper" [attr.r]="d.rosette.radius * 0.38" />
-            <text class="share" [style.font-size.px]="d.rosette.radius * 0.31" dy="0.34em">
+            <text class="share" [style.font-size.px]="d.rosette.radius * 0.38" dy="0.34em">
               {{ (piece.share * 100).toFixed(0) }}%
             </text>
           </g>

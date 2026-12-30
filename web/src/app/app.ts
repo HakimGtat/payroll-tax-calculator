@@ -1,4 +1,4 @@
-import { CurrencyPipe, PercentPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,7 +26,7 @@ function grossRange(control: AbstractControl<string>) {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, CurrencyPipe, PercentPipe, PayStrip],
+  imports: [ReactiveFormsModule, CurrencyPipe, PayStrip],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -75,13 +75,17 @@ export class App {
     ];
   });
 
-  protected readonly notes: Record<string, string> = {
-    cpp: 'Toward your public pension. Stops for the year at a maximum.',
-    cpp2: 'Only on the part of a year’s pay above the first CPP ceiling.',
-    ei: 'Income if you lose your job. Also stops at a yearly maximum.',
-    federal: 'This pay’s share of the tax for the whole year.',
-    ontario: 'This pay’s share, with the health premium included.',
-  };
+  /** The deductions in two families, which is also how the strip is coloured. */
+  protected readonly groups = computed(() => {
+    const [, cpp, cpp2, ei, federal, ontario] = this.slices();
+    const group = (title: string, slices: Slice[]) => ({
+      title,
+      total: slices.reduce((sum, slice) => sum + slice.amount, 0),
+      // A zero line is only noise. Second CPP is zero for most pays.
+      slices: slices.filter((slice) => slice.amount > 0),
+    });
+    return cpp ? [group('Pension and insurance', [cpp, cpp2, ei]), group('Income tax', [federal, ontario])] : [];
+  });
 
   constructor() {
     // Recalculate shortly after typing stops. switchMap drops answers that arrive too late.

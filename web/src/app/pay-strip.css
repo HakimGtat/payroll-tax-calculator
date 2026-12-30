@@ -13,9 +13,8 @@ svg { display: block; width: 100%; overflow: visible; }
 .ontario { --paper: var(--ontario); }
 
 .paper { fill: var(--paper); }
-.ink { fill: none; stroke: #fff; stroke-width: 0.8; opacity: 0.5; }
-.fine { stroke-width: 0.7; }
-.net .ink { stroke: url(#fountain); opacity: 0.62; }
+.ink { fill: none; stroke: #fff; stroke-width: 0.8; opacity: 0.4; }
+.net .ink { stroke: url(#fountain); opacity: 0.6; }
 .flower { fill: none; stroke: #ffb9a6; stroke-width: 0.7; }
 .share { fill: #fff; font-family: var(--display); font-variation-settings: 'opsz' 16; font-weight: 600; text-anchor: middle; }
 .target { fill: transparent; }

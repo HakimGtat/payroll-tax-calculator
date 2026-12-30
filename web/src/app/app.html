@@ -29,80 +29,79 @@
       <app-pay-strip [slices]="slices()" [(active)]="active" />
     }
 
-    <div class="columns">
-      <div class="options">
-        @if (r) {
-          <p class="off"><span class="amount">{{ r.grossPay - r.netPay | currency }}</span> comes off this pay.</p>
+    @if (r) {
+      <div class="groups">
+        @for (group of groups(); track group.title) {
+          <section>
+            <h2>{{ group.title }} <span>{{ group.total | currency }}</span></h2>
+            <ul>
+              @for (slice of group.slices; track slice.key) {
+                <li [class]="slice.key" [class.active]="active() === slice.key"
+                  (pointerenter)="active.set(slice.key)" (pointerleave)="active.set(null)">
+                  <span class="chip"></span>{{ slice.name }} <span class="value">{{ slice.amount | currency }}</span>
+                </li>
+              } @empty {
+                <li>Nothing comes off this pay</li>
+              }
+            </ul>
+          </section>
         }
-
-        <details>
-          <summary>Set TD1 claim amounts</summary>
-          <p>Leave these empty to use the basic personal amounts.</p>
-          <div class="pair">
-            <label>Federal total <input type="number" inputmode="decimal" step="0.01" formControlName="federalClaim" /></label>
-            <label>Ontario total <input type="number" inputmode="decimal" step="0.01" formControlName="ontarioClaim" /></label>
-          </div>
-        </details>
-
-        <details>
-          <summary>Add what was paid earlier this year</summary>
-          <p>CPP and EI stop at a yearly maximum. Leave these empty for the first pay of the year.</p>
-          <div class="pair">
-            <label>Pensionable pay <input type="number" inputmode="decimal" step="0.01" formControlName="ytdPensionable" /></label>
-            <label>CPP <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp" /></label>
-            <label>Second CPP (CPP2) <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp2" /></label>
-            <label>EI <input type="number" inputmode="decimal" step="0.01" formControlName="ytdEi" /></label>
-          </div>
-        </details>
       </div>
+    }
 
-      @if (r) {
-        <ul class="ledger" aria-label="Deductions">
-          @for (slice of slices().slice(1); track slice.key) {
-            <li [class]="slice.key" [class.active]="active() === slice.key" [class.none]="slice.amount === 0"
-              (pointerenter)="active.set(slice.amount ? slice.key : null)" (pointerleave)="active.set(null)">
-              <span class="chip"></span>
-              <span class="name">{{ slice.name }}<small>{{ notes[slice.key] }}</small></span>
-              <span class="share">{{ slice.share | percent: '1.1-1' }}</span>
-              <span class="amount">{{ slice.amount | currency }}</span>
-            </li>
-          }
-        </ul>
-      }
+    <div class="options">
+      <details>
+        <summary>TD1 claim amounts</summary>
+        <p>Leave these empty to use the basic personal amounts.</p>
+        <div class="fields">
+          <label>Federal total <input type="number" inputmode="decimal" step="0.01" formControlName="federalClaim" /></label>
+          <label>Ontario total <input type="number" inputmode="decimal" step="0.01" formControlName="ontarioClaim" /></label>
+        </div>
+      </details>
+      <details>
+        <summary>Paid earlier this year</summary>
+        <p>CPP and EI stop at a yearly maximum. Leave these empty for the first pay of the year.</p>
+        <div class="fields">
+          <label>Pensionable pay <input type="number" inputmode="decimal" step="0.01" formControlName="ytdPensionable" /></label>
+          <label>CPP <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp" /></label>
+          <label>Second CPP (CPP2) <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp2" /></label>
+          <label>EI <input type="number" inputmode="decimal" step="0.01" formControlName="ytdEi" /></label>
+        </div>
+      </details>
     </div>
   </form>
 
   @if (r) {
     <section class="workings" aria-labelledby="workings">
-      <h2 id="workings">Tax is worked out by the year, then cut back to one pay</h2>
-
+      <h2 id="workings">How the tax is worked out</h2>
       <ol>
         <li>
           <h3>Stretch this pay over a year</h3>
-          <p>{{ r.payPeriods }} pays like this one make a taxable income of</p>
           <p class="big">{{ r.yearly.taxableIncome | currency }}</p>
-          <p>Part of CPP has already come off, because it is not taxed.</p>
+          <p>Taxable income from {{ r.payPeriods }} pays like this one. Part of CPP is not taxed, so it has already come off.</p>
         </li>
         <li>
           <h3>Tax the year</h3>
           <dl>
-            <div class="sum"><dt>Federal tax</dt><dd>{{ r.yearly.federalTax | currency }}</dd></div>
-            <div><dt>after credits on a claim of</dt><dd>{{ r.yearly.federalClaimUsed | currency }}</dd></div>
+            <div><dt>Federal tax</dt><dd>{{ r.yearly.federalTax | currency }}</dd></div>
+            <div><dt>Ontario tax</dt><dd>{{ r.yearly.ontarioBasicTax | currency }}</dd></div>
+            @if (r.yearly.ontarioSurtax) {
+              <div><dt>Ontario surtax</dt><dd>{{ r.yearly.ontarioSurtax | currency }}</dd></div>
+            }
+            @if (r.yearly.ontarioHealthPremium) {
+              <div><dt>Ontario health premium</dt><dd>{{ r.yearly.ontarioHealthPremium | currency }}</dd></div>
+            }
+            @if (r.yearly.ontarioReduction) {
+              <div><dt>Ontario tax reduction</dt><dd>{{ 0 - r.yearly.ontarioReduction | currency }}</dd></div>
+            }
           </dl>
-          <dl>
-            <div class="sum"><dt>Ontario basic tax</dt><dd>{{ r.yearly.ontarioBasicTax | currency }}</dd></div>
-            <div><dt>after credits on a claim of</dt><dd>{{ r.yearly.ontarioClaimUsed | currency }}</dd></div>
-            <div><dt>plus surtax</dt><dd>{{ r.yearly.ontarioSurtax | currency }}</dd></div>
-            <div><dt>plus health premium</dt><dd>{{ r.yearly.ontarioHealthPremium | currency }}</dd></div>
-            <div><dt>less tax reduction</dt><dd>{{ r.yearly.ontarioReduction | currency }}</dd></div>
-          </dl>
+          <p>After credits on claims of {{ r.yearly.federalClaimUsed | currency }} federal and
+            {{ r.yearly.ontarioClaimUsed | currency }} Ontario.</p>
         </li>
         <li>
           <h3>Divide by {{ r.payPeriods }}</h3>
-          <p>Federal tax on this pay</p>
-          <p class="big">{{ r.federalTax | currency }}</p>
-          <p>Ontario tax on this pay</p>
-          <p class="big">{{ r.ontarioTax | currency }}</p>
+          <p class="big">{{ r.federalTax + r.ontarioTax | currency }}</p>
+          <p>Income tax on this pay: {{ r.federalTax | currency }} federal and {{ r.ontarioTax | currency }} Ontario.</p>
         </li>
       </ol>
     </section>

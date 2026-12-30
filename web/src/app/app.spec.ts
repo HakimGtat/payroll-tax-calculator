@@ -45,8 +45,8 @@ describe('App', () => {
     request.flush(answer);
     await fixture.whenStable();
     expect(page.querySelector('.sentence')!.textContent).toContain('$1,956.71');
-    expect(page.querySelectorAll('.ledger li')).toHaveLength(5);
-    // Second CPP is zero, so it has a line in the list but no piece in the strip.
+    // Second CPP is zero, so it has no line in the list and no piece in the strip.
+    expect(page.querySelectorAll('.groups li')).toHaveLength(4);
     expect([...page.querySelectorAll('.piece')].map((piece) => piece.classList[1])).toEqual(
       ['net', 'cpp', 'ei', 'federal', 'ontario'],
     );
