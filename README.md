@@ -2,7 +2,7 @@
 
 A web page that works out what comes off an Ontario salary payment in 2027, with the tax math in COBOL.
 
-![The form on the left and the printed pay statement on the right](docs/screenshot.png)
+![A pay of $2,500 drawn as ten office windows, with the blinds down for the hours that pay the deductions](docs/screenshot.png)
 
 | | |
 | --- | --- |
@@ -19,7 +19,7 @@ This is a personal learning project, not a CRA service.
 | --- | --- | --- |
 | COBOL program | `cobol/` | All the tax math |
 | Java service (Spring Boot) | `backend/` | Checks the input, runs the COBOL program, returns JSON |
-| Angular page | `web/` | The form and the printed statement |
+| Angular page | `web/` | The form and the drawing of the pay |
 
 The browser sends JSON to Java. Java writes one fixed-width text record to the COBOL program and
 reads one back. The two record layouts are in `cobol/copybooks/PAYIN.cpy` and `PAYOUT.cpy`.
