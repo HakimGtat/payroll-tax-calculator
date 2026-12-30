@@ -1,0 +1,27 @@
+:host { display: block; }
+svg { display: block; overflow: visible; }
+:host > svg { width: 100%; }
+
+.sky { fill: #c3e6f8; }
+.far { fill: #7cc6a0; }
+.lake { fill: #6fb8e3; }
+.near { fill: #35946a; }
+.sun { fill: #fffbe8; }
+
+.blind { transform-origin: 0 0; transition: transform 800ms cubic-bezier(0.3, 0.1, 0.2, 1); }
+.blind rect { transition: opacity 160ms; }
+.cpp { fill: var(--cpp); }
+.cpp2 { fill: var(--cpp2); }
+.ei { fill: var(--ei); }
+.federal { fill: var(--federal); }
+.ontario { fill: var(--ontario); }
+.busy .blind rect:not(.active):not(.rail) { opacity: 0.35; }
+
+.slat { stroke: #fff; stroke-opacity: 0.45; stroke-width: 1.5; }
+.rail { fill: #fff; }
+.frame { fill: none; stroke: #fff; }
+text { fill: var(--ink); font-size: 14px; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blind { transition: none; }
+}

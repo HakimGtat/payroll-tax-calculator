@@ -1,117 +1,126 @@
-<main>
-  <section class="entry" aria-labelledby="title">
-    <h1 id="title">Ontario pay calculator</h1>
-    <p class="lead">
-      See what comes off one salary payment in 2027, and how each amount was worked out.
-    </p>
+@let r = result();
+<main [class.waiting]="working()">
+  <form [formGroup]="form" (ngSubmit)="tidyGross()" novalidate>
+    <div class="wall">
+      <div class="inner">
+        <h1>Ontario pay calculator, 2027</h1>
 
-    <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
-      <div class="field">
-        <label for="gross">Gross pay for the period</label>
-        <input id="gross" type="number" inputmode="decimal" step="0.01" formControlName="grossPay"
-          placeholder="2500.00" [attr.aria-invalid]="isWrong('grossPay')" aria-describedby="gross-error" />
-        <p class="error" id="gross-error">
-          @if (isWrong('grossPay')) {
-            Enter an amount from $0.01 to $1,000,000.
-          }
-        </p>
-      </div>
+        <div class="controls">
+          <label class="gross">Gross pay
+            <span class="box">$<input id="gross" type="text" inputmode="decimal" autocomplete="off"
+              formControlName="grossPay" (blur)="tidyGross()"
+              [attr.aria-invalid]="form.controls.grossPay.invalid" /></span>
+          </label>
+          <fieldset>
+            <legend>Paid</legend>
+            <div class="choices">
+              @for (frequency of frequencies; track frequency.value) {
+                <label><input type="radio" formControlName="payFrequency" [value]="frequency.value" /><span>{{ frequency.label }}</span></label>
+              }
+            </div>
+          </fieldset>
+        </div>
 
-      <div class="field">
-        <label for="frequency">How often they are paid</label>
-        <select id="frequency" formControlName="payFrequency">
-          @for (frequency of frequencies; track frequency.value) {
-            <option [value]="frequency.value">{{ frequency.label }}</option>
-          }
-        </select>
+        @if (problem()) {
+          <p class="problem" role="alert">
+            {{ problem() }}
+            @if (form.valid) { <button type="button" (click)="tryAgain()">Try again</button> }
+          </p>
+        }
+
+        @if (r) {
+          <p class="keep" aria-live="polite">You keep <span class="value">{{ r.netPay | currency }}</span></p>
+          <p class="time">
+            @if (total()) {
+              The first <span class="value">{{ workTime(total() / r.grossPay) }}</span> of work pays the deductions. After that, the view is yours.
+            } @else {
+              Nothing comes off this pay. The whole view is yours.
+            }
+          </p>
+          <app-pay-windows [deductions]="deductions()" [days]="days()" [(active)]="active" />
+          <p class="key">One window is an 8-hour workday. One slat is an hour.</p>
+        }
       </div>
+    </div>
+
+    <div class="inner floor">
+      @if (r && total()) {
+        <h2><span class="value">{{ total() | currency }}</span> comes off</h2>
+        <ul>
+          @for (deduction of deductions(); track deduction.key) {
+            <li [class]="deduction.key" [class.active]="active() === deduction.key"
+              (pointerenter)="active.set(deduction.key)" (pointerleave)="active.set(null)">
+              <span class="swatch"></span>
+              <span class="name">{{ deduction.name }}</span>
+              <span class="value amount">{{ deduction.amount | currency }}</span>
+              <span class="value">{{ workTime(deduction.share) }}</span>
+            </li>
+          }
+        </ul>
+      }
 
       <details>
         <summary>TD1 claim amounts</summary>
         <p>Leave these empty to use the basic personal amounts.</p>
-        <div class="pair">
-          <div class="field">
-            <label for="fed">Federal TD1 total</label>
-            <input id="fed" type="number" inputmode="decimal" step="0.01" formControlName="federalClaim"
-              [attr.aria-invalid]="isWrong('federalClaim')" />
-          </div>
-          <div class="field">
-            <label for="ont">Ontario TD1 total</label>
-            <input id="ont" type="number" inputmode="decimal" step="0.01" formControlName="ontarioClaim"
-              [attr.aria-invalid]="isWrong('ontarioClaim')" />
-          </div>
+        <div class="fields">
+          <label>Federal total <input type="number" inputmode="decimal" step="0.01" formControlName="federalClaim" /></label>
+          <label>Ontario total <input type="number" inputmode="decimal" step="0.01" formControlName="ontarioClaim" /></label>
         </div>
       </details>
-
       <details>
-        <summary>Already paid this year</summary>
+        <summary>Paid earlier this year</summary>
         <p>CPP and EI stop at a yearly maximum. Leave these empty for the first pay of the year.</p>
-        <div class="pair">
-          <div class="field">
-            <label for="ytd-pay">Pensionable pay</label>
-            <input id="ytd-pay" type="number" inputmode="decimal" step="0.01" formControlName="ytdPensionable"
-              [attr.aria-invalid]="isWrong('ytdPensionable')" />
-          </div>
-          <div class="field">
-            <label for="ytd-cpp">CPP</label>
-            <input id="ytd-cpp" type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp"
-              [attr.aria-invalid]="isWrong('ytdCpp')" />
-          </div>
-          <div class="field">
-            <label for="ytd-cpp2">Second CPP (CPP2)</label>
-            <input id="ytd-cpp2" type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp2"
-              [attr.aria-invalid]="isWrong('ytdCpp2')" />
-          </div>
-          <div class="field">
-            <label for="ytd-ei">EI</label>
-            <input id="ytd-ei" type="number" inputmode="decimal" step="0.01" formControlName="ytdEi"
-              [attr.aria-invalid]="isWrong('ytdEi')" />
-          </div>
+        <div class="fields">
+          <label>Pensionable pay <input type="number" inputmode="decimal" step="0.01" formControlName="ytdPensionable" /></label>
+          <label>CPP <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp" /></label>
+          <label>Second CPP (CPP2) <input type="number" inputmode="decimal" step="0.01" formControlName="ytdCpp2" /></label>
+          <label>EI <input type="number" inputmode="decimal" step="0.01" formControlName="ytdEi" /></label>
         </div>
       </details>
-
-      @if (form.touched && form.invalid && !isWrong('grossPay')) {
-        <p class="error">An amount in the sections above must be from $0 to $999,999.99.</p>
+      @if (r) {
+        <details>
+          <summary>How the tax is worked out</summary>
+          <ol>
+            <li>
+              <h3>Stretch this pay over a year</h3>
+              <p class="big">{{ r.yearly.taxableIncome | currency }}</p>
+              <p>Taxable income from {{ r.payPeriods }} pays like this one. Part of CPP is not taxed, so it has already come off.</p>
+            </li>
+            <li>
+              <h3>Tax the year</h3>
+              <dl>
+                <div><dt>Federal tax</dt><dd>{{ r.yearly.federalTax | currency }}</dd></div>
+                <div><dt>Ontario tax</dt><dd>{{ r.yearly.ontarioBasicTax | currency }}</dd></div>
+                @if (r.yearly.ontarioSurtax) {
+                  <div><dt>Ontario surtax</dt><dd>{{ r.yearly.ontarioSurtax | currency }}</dd></div>
+                }
+                @if (r.yearly.ontarioHealthPremium) {
+                  <div><dt>Ontario health premium</dt><dd>{{ r.yearly.ontarioHealthPremium | currency }}</dd></div>
+                }
+                @if (r.yearly.ontarioReduction) {
+                  <div><dt>Ontario tax reduction</dt><dd>{{ 0 - r.yearly.ontarioReduction | currency }}</dd></div>
+                }
+              </dl>
+              <p>After credits on claims of {{ r.yearly.federalClaimUsed | currency }} federal and
+                {{ r.yearly.ontarioClaimUsed | currency }} Ontario.</p>
+            </li>
+            <li>
+              <h3>Divide by {{ r.payPeriods }}</h3>
+              <p class="big">{{ r.federalTax + r.ontarioTax | currency }}</p>
+              <p>Income tax on this pay: {{ r.federalTax | currency }} federal and {{ r.ontarioTax | currency }} Ontario.</p>
+            </li>
+          </ol>
+        </details>
       }
-      <button type="submit" [disabled]="working()">Calculate deductions</button>
-    </form>
-  </section>
+    </div>
+  </form>
 
-  <section class="printout" aria-label="Result" aria-live="polite">
-    @if (result(); as r) {
-      <dl>
-        <div class="row strong"><dt>Gross pay</dt><dd>{{ r.grossPay | currency }}</dd></div>
-        <div class="row"><dt>Canada Pension Plan</dt><dd>{{ 0 - r.cpp | currency }}</dd></div>
-        <div class="row"><dt>Second CPP (CPP2)</dt><dd>{{ 0 - r.cpp2 | currency }}</dd></div>
-        <div class="row"><dt>Employment Insurance</dt><dd>{{ 0 - r.ei | currency }}</dd></div>
-        <div class="row"><dt>Federal tax</dt><dd>{{ 0 - r.federalTax | currency }}</dd></div>
-        <div class="row"><dt>Ontario tax</dt><dd>{{ 0 - r.ontarioTax | currency }}</dd></div>
-        <div class="row strong total"><dt>Net pay</dt><dd>{{ r.netPay | currency }}</dd></div>
-      </dl>
-
-      <h2>How the tax was worked out</h2>
-      <p>
-        The calculator treats this pay as if all {{ r.payPeriods }} pays in the year were the same,
-        works out tax for the year, then divides by {{ r.payPeriods }}.
-      </p>
-      <dl>
-        <div class="row"><dt>Taxable income for the year</dt><dd>{{ r.yearly.taxableIncome | currency }}</dd></div>
-        <div class="row"><dt>Federal claim amount</dt><dd>{{ r.yearly.federalClaimUsed | currency }}</dd></div>
-        <div class="row"><dt>Ontario claim amount</dt><dd>{{ r.yearly.ontarioClaimUsed | currency }}</dd></div>
-        <div class="row"><dt>Federal tax for the year</dt><dd>{{ r.yearly.federalTax | currency }}</dd></div>
-        <div class="row"><dt>Ontario basic tax</dt><dd>{{ r.yearly.ontarioBasicTax | currency }}</dd></div>
-        <div class="row"><dt>Ontario surtax</dt><dd>{{ r.yearly.ontarioSurtax | currency }}</dd></div>
-        <div class="row"><dt>Ontario health premium</dt><dd>{{ r.yearly.ontarioHealthPremium | currency }}</dd></div>
-        <div class="row"><dt>Ontario tax reduction</dt><dd>{{ 0 - r.yearly.ontarioReduction | currency }}</dd></div>
-      </dl>
-      <p class="source">
-        Rates: CRA guide T4127, 124th edition, for {{ r.taxYear }}. A learning project, not a CRA service.
-        Check real payroll with CRA's own calculator.
-      </p>
-    } @else if (problem()) {
-      <p class="message">{{ problem() }}</p>
-    } @else {
-      <p class="message">Enter a gross pay and the statement prints here.</p>
-    }
-  </section>
+  <footer>
+    <p>
+      A personal learning project, not connected to the Canada Revenue Agency or any government. Rates come from
+      <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html">CRA’s
+      T4127 guide, 124th edition</a>. For real payroll, use
+      <a href="https://www.canada.ca/pdoc">CRA’s own calculator</a>.
+    </p>
+  </footer>
 </main>
